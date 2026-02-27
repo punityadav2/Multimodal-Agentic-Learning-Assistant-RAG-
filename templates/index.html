@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Learning Assistant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #09090b 0%, #064e3b 100%);
+            /* Deep sleek emerald/forest */
+            --glass-bg: rgba(255, 255, 255, 0.04);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --primary: #10b981;
+            /* Emerald Green */
+            --primary-hover: #059669;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --danger: #ef4444;
+            --danger-hover: #dc2626;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 24px;
+            background: linear-gradient(to right, #34d399, #a3e635);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .header-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .header-section h2 {
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: #e2e8f0;
+        }
+
+        /* Forms & Inputs */
+        .upload-row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        input[type="file"] {
+            flex: 1;
+            padding: 10px 14px;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        input[type="file"]::file-selector-button {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-right: 12px;
+            transition: background 0.2s ease;
+        }
+
+        input[type="file"]::file-selector-button:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        input[type="file"]:focus,
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3);
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 14px 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]::placeholder {
+            color: var(--text-muted);
+        }
+
+        /* Buttons */
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        button:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+        }
+
+        .btn-danger:hover {
+            background: var(--danger-hover);
+        }
+
+        /* Chat Area */
+        #chat-history {
+            height: 400px;
+            overflow-y: auto;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.15);
+            border-radius: 16px;
+            border: 1px solid var(--glass-border);
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            scroll-behavior: smooth;
+        }
+
+        /* Scrollbar */
+        #chat-history::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        #chat-history::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        #chat-history::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        #chat-history::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 14px 18px;
+            line-height: 1.5;
+            font-size: 0.95rem;
+            animation: fadeIn 0.3s ease forwards;
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .user-msg {
+            align-self: flex-end;
+            background: linear-gradient(135deg, var(--primary), #047857);
+            color: white;
+            border-radius: 16px 16px 4px 16px;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.2);
+        }
+
+        .ai-msg {
+            align-self: flex-start;
+            background: rgba(255, 255, 255, 0.05);
+            color: #e2e8f0;
+            border: 1px solid var(--glass-border);
+            border-radius: 16px 16px 16px 4px;
+        }
+
+        strong {
+            display: block;
+            margin-bottom: 4px;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            opacity: 0.7;
+        }
+
+        /* Input Controls Setup */
+        .chat-controls {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .status {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 10px;
+            min-height: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pulse {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background-color: var(--primary);
+            border-radius: 50%;
+            animation: ping 1s cubic-bezier(0, 0, 0.2, 1) infinite;
+        }
+
+        @keyframes ping {
+
+            75%,
+            100% {
+                transform: scale(2);
+                opacity: 0;
+            }
+        }
+
+        /* Recording State */
+        #record-btn.recording {
+            background: var(--danger);
+            animation: pulse-red 1.5s infinite;
+            border-color: var(--danger);
+        }
+
+        @keyframes pulse-red {
+            0% {
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4);
+            }
+
+            70% {
+                box-shadow: 0 0 0 10px rgba(239, 68, 68, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .upload-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .chat-controls {
+                flex-wrap: wrap;
+            }
+
+            #query-input {
+                width: 100%;
+                flex: none;
+            }
+
+            .chat-controls button {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <!-- Document Upload Panel -->
+        <div class="glass-panel">
+            <h1>✨ AI Assistant</h1>
+            <div class="header-section">
+                <h2>Knowledge Base</h2>
+            </div>
+            <form id="upload-form">
+                <div class="upload-row">
+                    <input type="file" id="pdf-file" accept=".pdf" required>
+                    <button type="submit">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" />
+                        </svg>
+                        Upload & Index
+                    </button>
+                    <button type="button" id="clear-chat-btn" class="btn-secondary">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <polyline points="3 6 5 6 21 6"></polyline>
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2">
+                            </path>
+                        </svg>
+                        Clear Chat
+                    </button>
+                </div>
+                <div id="upload-status" class="status"></div>
+            </form>
+        </div>
+
+        <!-- Chat Panel -->
+        <div class="glass-panel">
+            <div id="chat-history">
+                <div class="message ai-msg">
+                    <strong>AI Assistant</strong>
+                    Hello! I'm ready to help. Upload a PDF above, or just say hi!
+                </div>
+            </div>
+
+            <form id="ask-form">
+                <div class="chat-controls">
+                    <input type="text" id="query-input" placeholder="Ask a question, ask for a summary, or say hi..."
+                        autocomplete="off">
+                    <button type="button" id="record-btn" class="btn-secondary" title="Hold to record">
+                        🎤
+                    </button>
+                    <button type="button" id="stop-audio-btn" class="btn-danger" style="display: none;"
+                        title="Stop AI Voice">
+                        🛑
+                    </button>
+                    <button type="submit">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <line x1="22" y1="2" x2="11" y2="13"></line>
+                            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                        </svg>
+                        Send
+                    </button>
+                </div>
+                <div id="ask-status" class="status"></div>
+            </form>
+        </div>
+
+    </div>
+
+    <!-- JS Logic -->
+    <script>
+        let conversationHistory = [];
+
+        // PDF Upload Logic
+        document.getElementById('upload-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const fileInput = document.getElementById('pdf-file');
+            const statusDiv = document.getElementById('upload-status');
+
+            if (!fileInput.files[0]) return;
+
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+
+            statusDiv.innerHTML = "<span class='pulse'></span> Uploading and indexing... please wait.";
+            try {
+                const response = await fetch('/upload', { method: 'POST', body: formData });
+                const result = await response.json();
+
+                if (response.ok) {
+                    statusDiv.innerHTML = "✅ " + result.message;
+                } else {
+                    statusDiv.innerHTML = "❌ Error: " + result.error;
+                }
+            } catch (err) {
+                statusDiv.innerHTML = "❌ Request failed.";
+            }
+        });
+
+        // Chat Logic
+        const chatHistory = document.getElementById('chat-history');
+        const askStatus = document.getElementById('ask-status');
+        let currentAudio = null;
+        const stopAudioBtn = document.getElementById('stop-audio-btn');
+
+        stopAudioBtn.addEventListener('click', () => {
+            if (currentAudio) {
+                currentAudio.pause();
+                currentAudio.currentTime = 0;
+                stopAudioBtn.style.display = 'none';
+            }
+        });
+
+        const clearChatBtn = document.getElementById('clear-chat-btn');
+        clearChatBtn.addEventListener('click', () => {
+            conversationHistory = [];
+            // Preserve the welcome message
+            chatHistory.innerHTML = `
+                <div class="message ai-msg">
+                    <strong>AI Assistant</strong>
+                    Hello! I'm ready to help. Upload a PDF above, or just say hi!
+                </div>`;
+            askStatus.innerHTML = "Chat history cleared.";
+        });
+
+        function appendMessage(role, text) {
+            const div = document.createElement('div');
+            div.className = `message ${role === 'user' ? 'user-msg' : 'ai-msg'}`;
+            div.innerHTML = `<strong>${role === 'user' ? 'You' : 'AI Assistant'}</strong>` + text.replace(/\n/g, '<br/>');
+            chatHistory.appendChild(div);
+            // Smooth scroll to bottom
+            setTimeout(() => {
+                chatHistory.scrollTop = chatHistory.scrollHeight;
+            }, 50);
+        }
+
+        async function sendQuery(query) {
+            askStatus.innerHTML = "<span class='pulse'></span> AI is thinking...";
+            appendMessage('user', query);
+
+            try {
+                const response = await fetch('/ask', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        query: query,
+                        history: conversationHistory
+                    })
+                });
+
+                // Track user history after payload goes out
+                conversationHistory.push({ role: 'user', content: query });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    askStatus.innerHTML = `Intent detected: <b>${result.intent}</b>`;
+                    appendMessage('ai', result.answer);
+
+                    // Track AI response
+                    conversationHistory.push({ role: 'ai', content: result.answer });
+
+                    // Play audio if available
+                    if (result.audio_url) {
+                        if (currentAudio) {
+                            currentAudio.pause();
+                        }
+                        currentAudio = new Audio(result.audio_url);
+                        currentAudio.play();
+                        stopAudioBtn.style.display = 'inline-flex';
+
+                        currentAudio.onended = () => {
+                            stopAudioBtn.style.display = 'none';
+                        };
+                    }
+                } else {
+                    askStatus.innerHTML = "❌ Error: " + result.error;
+                }
+            } catch (err) {
+                askStatus.innerHTML = "❌ Request failed.";
+            }
+        }
+
+        document.getElementById('ask-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const input = document.getElementById('query-input');
+            const query = input.value.trim();
+            if (query) {
+                input.value = '';
+                sendQuery(query);
+            }
+        });
+
+        // Voice Recording Logic (Basic implementation via MediaRecorder)
+        let mediaRecorder;
+        let audioChunks = [];
+        const recordBtn = document.getElementById('record-btn');
+        let isRecording = false;
+
+        recordBtn.addEventListener('click', async () => {
+            if (!isRecording) {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    mediaRecorder = new MediaRecorder(stream);
+
+                    mediaRecorder.ondataavailable = event => {
+                        audioChunks.push(event.data);
+                    };
+
+                    mediaRecorder.onstop = async () => {
+                        const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                        audioChunks = [];
+
+                        const formData = new FormData();
+                        formData.append('audio', audioBlob, 'record.webm');
+
+                        recordBtn.classList.remove('recording');
+                        askStatus.innerHTML = "<span class='pulse'></span> Transcribing audio...";
+
+                        try {
+                            const response = await fetch('/voice', { method: 'POST', body: formData });
+                            const result = await response.json();
+
+                            if (response.ok && result.transcription) {
+                                document.getElementById('query-input').value = result.transcription;
+                                askStatus.innerHTML = "Audio transcribed.";
+
+                                // Auto-send the transcribed voice query
+                                document.getElementById('query-input').value = '';
+                                sendQuery(result.transcription);
+                            } else {
+                                askStatus.innerHTML = "❌ Transcription failed.";
+                            }
+                        } catch (err) {
+                            askStatus.innerHTML = "❌ Audio upload failed.";
+                        }
+                    };
+
+                    mediaRecorder.start();
+                    isRecording = true;
+                    recordBtn.classList.add('recording');
+                    askStatus.innerHTML = "<span class='pulse'></span> Recording...";
+
+                } catch (err) {
+                    alert("Microphone access denied or not available.");
+                }
+            } else {
+                mediaRecorder.stop();
+                mediaRecorder.stream.getTracks().forEach(track => track.stop());
+                isRecording = false;
+                recordBtn.classList.remove('recording');
+            }
+        });
+    </script>
+</body>
+
+</html>

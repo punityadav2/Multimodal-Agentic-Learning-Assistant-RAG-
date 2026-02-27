@@ -1,0 +1,231 @@
+Excellent 🔥 Punit Yadav.
+This is a **perfect interview-ready project**.
+
+Now I will give you a **clear execution plan** — phase by phase — like a real production roadmap.
+
+No confusion. Only structured execution.
+
+---
+
+# 🧠 PROJECT: AI Learning Assistant
+
+Goal:
+A web app where a user can:
+
+* Upload PDF
+* Ask questions
+* Speak instead of typing
+* Hear response
+* Agent decides: explain / summarize / quiz
+
+---
+
+# 🏗️ PHASE 1 — Architecture Design (Before Coding)
+
+## 🔷 System Architecture
+
+```
+User (Browser)
+   ↓
+Flask Backend
+   ↓
+---------------------------------
+| 1. PDF Ingestion Module       |
+| 2. FAISS Vector Store         |
+| 3. RAG Pipeline (LangChain)   |
+| 4. Agent Router               |
+| 5. LLM API (Groq/OpenAI)      |
+| 6. Whisper (STT)              |
+| 7. gTTS (TTS)                 |
+---------------------------------
+```
+
+---
+
+# 📂 PHASE 2 — Folder Structure
+
+Create this structure:
+
+```
+ai-learning-assistant/
+│
+├── app.py
+├── requirements.txt
+│
+├── templates/
+│   └── index.html
+│
+├── static/
+│   └── audio/
+│
+├── rag/
+│   ├── ingest.py
+│   ├── vector_store.py
+│   ├── retriever.py
+│
+├── agent/
+│   └── router.py
+│
+├── utils/
+│   ├── stt.py
+│   ├── tts.py
+│
+└── uploads/
+```
+
+Keep it clean. Interviewers like structure.
+
+---
+
+# ⚙️ PHASE 3 — Step-by-Step Execution Plan
+
+---
+
+## 🔹 STEP 1: Basic Flask Setup (Day 1)
+
+* Setup Flask app
+* Simple HTML form
+* PDF upload route
+* Question input route
+
+Goal:
+User can upload PDF and ask question.
+
+No AI yet.
+
+---
+
+## 🔹 STEP 2: PDF → FAISS Pipeline (Day 2)
+
+Implement:
+
+1. PDF Loader (LangChain)
+2. Text splitting (RecursiveCharacterTextSplitter)
+3. Create embeddings (MiniLM or OpenAI embeddings)
+4. Store in FAISS
+
+After upload:
+PDF automatically indexed.
+
+---
+
+## 🔹 STEP 3: RAG Question Answering (Day 3)
+
+Flow:
+
+User question
+→ Embed query
+→ Retrieve top-k chunks
+→ Pass to LLM with prompt template
+→ Return answer
+
+Prompt template example:
+
+```
+You are a helpful AI tutor.
+Answer using only the provided context.
+If answer not found, say "Not available in notes."
+
+Context:
+{retrieved_docs}
+
+Question:
+{question}
+```
+
+Test thoroughly.
+
+---
+
+## 🔹 STEP 4: Add Agent Router (Day 4)
+
+Instead of always answering:
+
+Agent decides intent:
+
+* If user says "summarize" → summary chain
+* If user says "quiz me" → quiz chain
+* Otherwise → explain chain
+
+Simple approach:
+Use LLM classification prompt.
+
+Example:
+
+```
+Classify user intent:
+1. explain
+2. summarize
+3. quiz
+
+User query: {query}
+```
+
+Based on output → route to different prompt template.
+
+No need complex multi-agent.
+Keep it clean and explainable.
+
+---
+
+## 🔹 STEP 5: Add Voice Input (Whisper) (Day 5)
+
+Flow:
+
+User uploads audio
+→ Whisper transcribes
+→ Pass text to RAG pipeline
+
+Important:
+Handle file size & format.
+
+---
+
+## 🔹 STEP 6: Add Voice Output (gTTS) (Day 6)
+
+After generating answer:
+
+* Convert text → mp3 using gTTS
+* Save to static/audio/
+* Send audio URL to frontend
+
+User can listen to AI answer.
+
+---
+
+# 🧠 PHASE 4 — Add Production Thinking (Very Important for Interview)
+
+Add these features:
+
+### ✅ Caching
+
+Avoid re-embedding same PDF.
+
+### ✅ Metadata filtering
+
+Support multiple PDFs.
+
+### ✅ Token limit handling
+
+Truncate context smartly.
+
+### ✅ Error handling
+
+API failure retry.
+
+
+
+# 💻 Tech Stack Summary
+
+Backend: Flask
+LLM API: Groq 
+Vector DB: FAISS
+Embeddings: sentence-transformers 
+Agent: Simple LLM-based router
+Speech: Whisper
+TTS: gTTS
+Frontend: Basic HTML
+
+---
+
+ 
